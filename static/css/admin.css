@@ -1,0 +1,19 @@
+.flash-wrap{position:fixed;top:72px;right:1rem;z-index:2000;max-width:380px}
+.flash-wrap .alert{font-size:.9rem;border-radius:2px}
+.form-select{background-color:var(--surface2);border:1px solid var(--line-strong);color:var(--heading);border-radius:2px}
+.form-select:focus{background-color:var(--surface2);color:var(--heading);border-color:var(--text);box-shadow:none}
+.bg-dark-surface label{font-size:.85rem;color:var(--text)}
+.corner-actions{position:absolute;top:10px;right:10px;z-index:3;display:flex;gap:.4rem}
+.item{position:relative}
+.item > div:nth-child(2){flex:1}
+.item-actions,.skill-actions{display:flex;gap:.4rem;align-items:flex-start}
+.skill-actions{justify-content:center;margin-top:.3rem}
+.redes-admin{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.2rem}
+.chip{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line-strong);border-radius:20px;padding:.15rem .5rem .15rem .8rem;font-size:.8rem}
+.chip .icon-btn{width:24px;height:24px;font-size:.65rem}
+.section-title .btn{align-self:center}
+.band-light .btn-gothic{color:#1a1918;border-color:#1a1918}
+.band-light .btn-gothic:hover{color:#fff}
+.item-logo{flex:none;width:170px;height:90px;padding:0;background:#fff}
+.item-logo img{object-fit:contain !important}
+@media (max-width:576px){.item-logo{width:150px}}

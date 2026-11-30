@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from '_macros.html' import btn_agregar, btn_editar, btn_eliminar with context %}
+{% block title %}{{ perfil.nombre }} · {{ perfil.titulo }}{% endblock %}
+{# PEGÁ ACÁ el link público de tu archivo de Figma (Share → "Anyone with the link can view") #}
+{% set figma_url = '' %}
+{% set edit = current_user.is_authenticated %}
+
+{% block nav %}
+<nav class="pill-nav d-none d-lg-flex">
+  <a href="#sobre-mi">Sobre mí</a><a href="#experiencia">Experiencia</a><a href="#educacion">Educación</a>
+  <a href="#skills">Skills</a><a href="#proyectos">Proyectos</a><a href="#galeria">Galería</a>
+</nav>
+{% endblock %}
+
+{% block content %}
+{% set codigo = proyectos|selectattr('categoria','equalto','codigo')|list %}
+{% set arte = proyectos|selectattr('categoria','equalto','arte')|list %}
+
+<!-- banner -->
+<section class="banner" {% if perfil.banner %}style="background-image:url('{{ url_for('static', filename='img/' ~ perfil.banner) }}')"{% endif %}></section>
+
+<div class="container">
+  <!-- sobre mi -->
+  <section id="sobre-mi" class="about reveal">
+    <div class="avatar">
+      {% if perfil.foto %}<img src="{{ url_for('static', filename='img/' ~ perfil.foto) }}" alt="Foto de perfil">
+      {% else %}<span>{{ perfil.nombre[0] }}</span>{% endif %}
+    </div>
+    <div class="about-text">
+      <h1 class="script name">{{ perfil.nombre }}</h1>
+      <h2 class="subtitle">{{ perfil.titulo }}</h2>
+      <p>{{ perfil.descripcion or 'Añadir descripción' }}</p>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="{{ url_for('cv') }}" class="btn btn-gothic" download><i class="fa-solid fa-file-pdf"></i> Descargar CV</a>
+        <a href="#proyectos" class="btn btn-gothic">Ver proyectos</a>
+        {% if edit %}{{ btn_editar('perfil', perfil) }}{% endif %}
+      </div>
+      {% if edit %}
+      <div class="redes-admin">
+        <small class="muted">Redes:</small>
+        {% for r in redes %}
+          <span class="chip"><i class="{{ r.icono }}"></i> {{ r.nombre }} {{ btn_editar('red_social', r) }}{{ btn_eliminar('red_social', r) }}</span>
+        {% endfor %}
+        {{ btn_agregar('red_social', 'Red') }}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- experiencia -->
+  <section id="experiencia" class="reveal">
+    <h3 class="section-title"><span class="script">Experiencia</span>{% if edit %}{{ btn_agregar('experiencia', 'Agregar') }}{% endif %}</h3>
+    {% for e in experiencias %}
+      <article class="item">
+        <div class="item-logo">{% if e.logo %}<img src="{{ url_for('static', filename='img/' ~ e.logo) }}" alt="">{% else %}<i class="fa-solid fa-briefcase"></i>{% endif %}</div>
+        <div><h4>{{ e.titulo_visible() }}</h4><small>{{ e.periodo }}</small><p>{{ e.descripcion }}</p></div>
+        {% if edit %}<div class="item-actions">{{ btn_editar('experiencia', e) }}{{ btn_eliminar('experiencia', e) }}</div>{% endif %}
+      </article>
+    {% else %}
+      <p class="muted fst-italic">Sin experiencia laboral</p>
+    {% endfor %}
+  </section>
+
+  <!-- educacion -->
+  <section id="educacion" class="reveal">
+    <h3 class="section-title"><span class="script">Educación</span>{% if edit %}{{ btn_agregar('educacion', 'Agregar') }}{% endif %}</h3>
+    {% for s in estudios %}
+      <article class="item">
+        <div class="item-logo">{% if s.logo %}<img src="{{ url_for('static', filename='img/' ~ s.logo) }}" alt="">{% else %}<i class="fa-solid fa-graduation-cap"></i>{% endif %}</div>
+        <div><h4>{{ s.titulo_visible() }}</h4><small>{{ s.periodo }}</small><p>{{ s.descripcion }}</p></div>
+        {% if edit %}<div class="item-actions">{{ btn_editar('educacion', s) }}{{ btn_eliminar('educacion', s) }}</div>{% endif %}
+      </article>
+    {% endfor %}
+  </section>
+
+  <!-- soft y hard skills -->
+  <section id="skills" class="reveal">
+    <h3 class="section-title"><span class="script">Hard &amp; Soft Skills</span>{% if edit %}{{ btn_agregar('habilidad', 'Agregar') }}{% endif %}</h3>
+    <div class="skills-grid">
+      {% for h in habilidades %}
+      <div class="skill" data-pct="{{ h.porcentaje }}">
+        <svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42"/></svg>
+        <span class="pct">0%</span>
+        <p>{{ h.nombre }}</p>
+        {% if edit %}<div class="skill-actions">{{ btn_editar('habilidad', h) }}{{ btn_eliminar('habilidad', h) }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- proyectos (código) -->
+  <section id="proyectos" class="reveal">
+    <h3 class="section-title"><span class="script">Proyectos</span>{% if edit %}{{ btn_agregar('proyecto', 'Proyecto', {'categoria': 'codigo'}) }}{% endif %}</h3>
+    <div class="row g-4">
+      {% for p in codigo %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card-proj">
+          <span class="idx">{{ '%02d'|format(loop.index) }}.</span>
+          <div class="proj-img">{% if p.imagen %}<img src="{{ url_for('static', filename='img/' ~ p.imagen) }}" alt="{{ p.nombre }}" loading="lazy">{% else %}<i class="fa-solid fa-code"></i>{% endif %}</div>
+          <div class="proj-body">
+            <h4>{{ p.nombre }}</h4>
+            <small>{{ p.fecha.strftime('%m/%Y') if p.fecha }}</small>
+            <p>{{ p.descripcion }}</p>
+            {% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener" class="btn btn-gothic btn-sm">
+              {% if 'github.com' in p.link %}<i class="fa-brands fa-github"></i> Ver repositorio{% else %}Ver evidencia{% endif %}</a>{% endif %}
+          </div>
+          {% if edit %}<div class="corner-actions">{{ btn_editar('proyecto', p) }}{{ btn_eliminar('proyecto', p) }}</div>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<!-- galería (arte) -->
+<div class="band-light">
+  <div class="container">
+    <section id="galeria" class="reveal">
+      <h3 class="section-title"><span class="script">Galería</span>{% if edit %}{{ btn_agregar('proyecto', 'Obra', {'categoria': 'arte'}) }}{% endif %}</h3>
+      <div class="masonry">
+        {% for a in arte %}
+        <figure class="art">
+          {% if a.imagen %}
+            <img src="{{ url_for('static', filename='img/' ~ a.imagen) }}" alt="{{ a.nombre }}" loading="lazy"
+                 data-bs-toggle="modal" data-bs-target="#lightbox"
+                 data-src="{{ url_for('static', filename='img/' ~ a.imagen) }}" data-title="{{ a.nombre }}">
+          {% else %}
+            <div class="art-ph" style="aspect-ratio: {{ [0.8, 1, 0.75][loop.index0 % 3] }}"><i class="fa-solid fa-palette"></i></div>
+          {% endif %}
+          <figcaption>{{ a.nombre }} <span>[{{ '%02d'|format(loop.index) }}.]</span></figcaption>
+          {% if edit %}<div class="corner-actions">{{ btn_editar('proyecto', a) }}{{ btn_eliminar('proyecto', a) }}</div>{% endif %}
+        </figure>
+        {% else %}
+          <p class="fst-italic">Sin obras aún</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="container">
+  <!-- iframe -->
+  <section id="figma" class="reveal">
+    <h3 class="section-title"><span class="script">Caso de estudio UX/UI</span> <span class="pill">en proceso</span></h3>
+    <p class="muted"></p>
+    {% if figma_url.startswith('https') %}
+      <div class="frame-gothic"><div class="ratio ratio-16x9">
+        <iframe src="https://www.figma.com/embed?embed_host=share&amp;url={{ figma_url|urlencode }}" title="Prototipo en Figma" loading="lazy" allowfullscreen></iframe>
+      </div></div>
+    {% else %}
+      <div class="frame-gothic placeholder-frame"><i class="fa-brands fa-figma"></i><p class="mb-0">Prototipo de Figma próximamente</p></div>
+    {% endif %}
+  </section>
+</div>
+
+<!-- lightbox galería -->
+<div class="modal fade" id="lightbox" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content lb-content">
+      <button type="button" class="btn-close btn-close-white ms-auto m-2" data-bs-dismiss="modal"></button>
+      <img src="" alt="" class="img-fluid">
+      <p class="lb-title script text-center mt-2"></p>
+    </div>
+  </div>
+</div>
+
+{% if edit %}{% include '_modals.html' %}{% endif %}
+{% endblock %}

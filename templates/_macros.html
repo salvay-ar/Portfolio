@@ -1,0 +1,21 @@
+<!-- botones del modo edición -->
+{% macro btn_agregar(tipo, etiqueta, defaults={}) %}
+<button type="button" class="btn btn-gothic btn-sm ms-auto" data-admin data-tipo="{{ tipo }}"
+        data-action="{{ url_for('admin.guardar', tipo=tipo) }}" data-valores='{{ defaults|tojson }}'>
+  <i class="fa-solid fa-plus"></i> {{ etiqueta }}
+</button>
+{% endmacro %}
+
+{% macro btn_editar(tipo, obj) %}
+<button type="button" class="icon-btn" data-admin data-tipo="{{ tipo }}" data-id="{{ obj.id }}"
+        data-action="{{ url_for('admin.guardar', tipo=tipo, id=obj.id) }}"
+        data-valores='{{ valores(tipo, obj)|tojson }}' title="Editar"><i class="fa-solid fa-pen"></i></button>
+{% endmacro %}
+
+{% macro btn_eliminar(tipo, obj) %}
+<form method="post" action="{{ url_for('admin.eliminar', tipo=tipo, id=obj.id) }}" class="d-inline"
+      onsubmit="return confirm('¿Eliminar este elemento? No se puede deshacer.')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="icon-btn danger" title="Eliminar"><i class="fa-solid fa-xmark"></i></button>
+</form>
+{% endmacro %}

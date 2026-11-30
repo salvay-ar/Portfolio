@@ -1,0 +1,37 @@
+<!-- un modal x seccion -->
+{% for tipo, sec in secciones.items() %}
+<div class="modal fade" id="modal-{{ tipo }}" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form method="post" enctype="multipart/form-data" class="modal-content bg-dark-surface" data-titulo="{{ sec.titulo }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header">
+        <h5 class="modal-title"></h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        {% for c in sec.campos %}
+          <label class="mt-2" for="{{ tipo }}-{{ c['nombre'] }}">{{ c['etiqueta'] }}{% if c['req'] %} *{% endif %}</label>
+          {% if c['tipo'] == 'textarea' %}
+            <textarea id="{{ tipo }}-{{ c['nombre'] }}" name="{{ c['nombre'] }}" rows="4" class="form-control"></textarea>
+          {% elif c['tipo'] == 'select' %}
+            <select id="{{ tipo }}-{{ c['nombre'] }}" name="{{ c['nombre'] }}" class="form-select">
+              {% for v, l in c['opciones'] %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+            </select>
+          {% else %}
+            <input id="{{ tipo }}-{{ c['nombre'] }}" name="{{ c['nombre'] }}" class="form-control"
+                   type="{{ c['tipo'] if c['tipo'] in ('number','date','url') else 'text' }}"
+                   {% if c['req'] %}required{% endif %} {% if c['max'] %}maxlength="{{ c['max'] }}"{% endif %}
+                   {% if c['tipo'] == 'number' %}min="{{ c['minimo'] }}" max="{{ c['maximo'] }}"{% endif %}>
+          {% endif %}
+        {% endfor %}
+        {% for col, etiqueta in sec.imagenes %}
+          <label class="mt-3" for="{{ tipo }}-{{ col }}">{{ etiqueta }}</label>
+          <input id="{{ tipo }}-{{ col }}" type="file" name="{{ col }}" accept="image/png,image/jpeg,image/webp,image/gif" class="form-control">
+        {% endfor %}
+        {% if sec.imagenes %}<small class="muted d-block mt-2">Opcional (máx. 8 MB)</small>{% endif %}
+      </div>
+      <div class="modal-footer"><button class="btn btn-gothic">Guardar</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
