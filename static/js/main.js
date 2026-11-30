@@ -28,3 +28,12 @@ if (lb) {
     lb.querySelector('.lb-title').textContent = t.dataset.title;
   });
 }
+
+// Iframe de Figma: se carga recién al abrir la ventana y se vacía al cerrarla
+const fm = document.getElementById('figmaModal');
+if (fm) {
+  fm.addEventListener('show.bs.modal', ev => {
+    fm.querySelector('iframe').src = 'https://www.figma.com/embed?embed_host=share&url=' + ev.relatedTarget.dataset.figma;
+  });
+  fm.addEventListener('hidden.bs.modal', () => { fm.querySelector('iframe').src = 'about:blank'; });
+}

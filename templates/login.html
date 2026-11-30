@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Ingresar{% endblock %}
+{% block content %}
+<main class="login-wrap">
+  <form method="post" class="login-card frame-gothic">
+    {{ form.hidden_tag() }}  {# token CSRF de Flask-WTF #}
+    <h1 class="script">Acceso</h1>
+    <p class="muted text-center">Ingresá para editar el portfolio</p>
+    {% with msgs = get_flashed_messages() %}
+      {% for m in msgs %}<div class="alert alert-danger py-2">{{ m }}</div>{% endfor %}
+    {% endwith %}
+    <label>{{ form.username.label.text }}</label>
+    {{ form.username(class="form-control mb-3", autocomplete="username") }}
+    <label>{{ form.password.label.text }}</label>
+    {{ form.password(class="form-control mb-4", autocomplete="current-password") }}
+    <button class="btn btn-gothic w-100">Entrar</button>
+  </form>
+</main>
+{% endblock %}

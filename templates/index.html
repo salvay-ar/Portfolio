@@ -2,7 +2,6 @@
 {% from '_macros.html' import btn_agregar, btn_editar, btn_eliminar with context %}
 {% block title %}{{ perfil.nombre }} · {{ perfil.titulo }}{% endblock %}
 {# PEGÁ ACÁ el link público de tu archivo de Figma (Share → "Anyone with the link can view") #}
-{% set figma_url = '' %}
 {% set edit = current_user.is_authenticated %}
 
 {% block nav %}
@@ -101,8 +100,15 @@
             <h4>{{ p.nombre }}</h4>
             <small>{{ p.fecha.strftime('%m/%Y') if p.fecha }}</small>
             <p>{{ p.descripcion }}</p>
-            {% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener" class="btn btn-gothic btn-sm">
-              {% if 'github.com' in p.link %}<i class="fa-brands fa-github"></i> Ver repositorio{% else %}Ver evidencia{% endif %}</a>{% endif %}
+            {% if p.link %}
+              {% if 'figma.com' in p.link %}
+                <button type="button" class="btn btn-gothic btn-sm" data-bs-toggle="modal" data-bs-target="#figmaModal"
+                        data-figma="{{ p.link|urlencode }}"><i class="fa-brands fa-figma"></i> Ver prototipo</button>
+              {% else %}
+                <a href="{{ p.link }}" target="_blank" rel="noopener" class="btn btn-gothic btn-sm">
+                    {% if 'github.com' in p.link %}<i class="fa-brands fa-github"></i> Ver repositorio{% else %}Ver evidencia{% endif %}</a>
+              {% endif %}
+            {% endif %}
           </div>
           {% if edit %}<div class="corner-actions">{{ btn_editar('proyecto', p) }}{{ btn_eliminar('proyecto', p) }}</div>{% endif %}
         </div>
@@ -138,21 +144,6 @@
   </div>
 </div>
 
-<div class="container">
-  <!-- iframe -->
-  <section id="figma" class="reveal">
-    <h3 class="section-title"><span class="script">Caso de estudio UX/UI</span> <span class="pill">en proceso</span></h3>
-    <p class="muted"></p>
-    {% if figma_url.startswith('https') %}
-      <div class="frame-gothic"><div class="ratio ratio-16x9">
-        <iframe src="https://www.figma.com/embed?embed_host=share&amp;url={{ figma_url|urlencode }}" title="Prototipo en Figma" loading="lazy" allowfullscreen></iframe>
-      </div></div>
-    {% else %}
-      <div class="frame-gothic placeholder-frame"><i class="fa-brands fa-figma"></i><p class="mb-0">Prototipo de Figma próximamente</p></div>
-    {% endif %}
-  </section>
-</div>
-
 <!-- lightbox galería -->
 <div class="modal fade" id="lightbox" tabindex="-1">
   <div class="modal-dialog modal-xl modal-dialog-centered">
@@ -160,6 +151,16 @@
       <button type="button" class="btn-close btn-close-white ms-auto m-2" data-bs-dismiss="modal"></button>
       <img src="" alt="" class="img-fluid">
       <p class="lb-title script text-center mt-2"></p>
+    </div>
+  </div>
+</div>
+
+<!-- iframe (figma) -->
+<div class="modal fade" id="figmaModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content lb-content">
+      <button type="button" class="btn-close btn-close-white ms-auto m-2" data-bs-dismiss="modal"></button>
+      <div class="ratio ratio-16x9"><iframe src="about:blank" title="Prototipo en Figma" allowfullscreen></iframe></div>
     </div>
   </div>
 </div>
