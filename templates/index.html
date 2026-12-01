@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% from '_macros.html' import btn_agregar, btn_editar, btn_eliminar with context %}
 {% block title %}{{ perfil.nombre }} · {{ perfil.titulo }}{% endblock %}
-{# PEGÁ ACÁ el link público de tu archivo de Figma (Share → "Anyone with the link can view") #}
 {% set edit = current_user.is_authenticated %}
 
 {% block nav %}
